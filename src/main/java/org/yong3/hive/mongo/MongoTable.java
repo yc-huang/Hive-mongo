@@ -11,13 +11,18 @@ import com.mongodb.Mongo;
 import com.mongodb.MongoException;
 
 public class MongoTable {
+	private static final int DEFAULT_PORT = 27017;
 	private DB db;
 	private DBCollection collection;
 
 	public MongoTable(String host, String port, String dbName, String dbUser, String dbPasswd,
 			String collectionName) {
 		try {
-			this.db = new Mongo(host, Integer.valueOf(port)).getDB(dbName);
+			int portNumber = DEFAULT_PORT;
+			if (port != null && port.trim().length() > 0) {
+				portNumber = Integer.valueOf(port);
+			}
+			this.db = new Mongo(host, portNumber).getDB(dbName);
 			boolean auth = false;
 			if(dbUser != null && !"".equals(dbUser.trim())) auth = db.authenticate(dbUser, dbPasswd.toCharArray());
 			if(!auth){
